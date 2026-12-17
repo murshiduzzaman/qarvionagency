@@ -142,37 +142,37 @@ const App: React.FC = () => {
         title: "Qarvion | Global Brand Identity, Motion Graphics & Web Design Agency",
         desc: "Engineering iconic brand identities, viral motion graphics, UI/UX web development, and ROI-driven social growth founded by Murshiduzzaman. 170+ projects completed.",
         keywords: "Murshiduzzaman, Qarvion, digital agency, brand identity design, motion graphics agency, UI UX design, website development, social media marketing, logo design, packaging design, short form video editing, Reels video editing, SaaS 3D animation, performance marketing",
-        canonical: "https://qarvion.com/"
+        canonical: "https://qarvionagency.vercel.app/"
       },
       about: {
         title: "About Qarvion & Founder Murshiduzzaman | Creative Leadership & Agency Story",
         desc: "Meet founder Murshiduzzaman and the creative directors behind Qarvion. 8+ years leading iconic brand identity, 3D motion graphics, and UI/UX engineering with 170+ global projects.",
         keywords: "Murshiduzzaman, Murshiduzzaman Sheikh, Murshiduzzaman founder, Murshiduzzaman creative director, Qarvion founder, brand strategist, creative agency leadership",
-        canonical: "https://qarvion.com/#about"
+        canonical: "https://qarvionagency.vercel.app/#about"
       },
       services: {
         title: "Services & Deliverables | Brand Identity, Web, Reels, Packaging & 3D | Qarvion",
         desc: "Explore Qarvion's full scope of capabilities: Brand Identity & Strategy ($149), Web & UI/UX ($249), Reels & Video Editing ($119), 3D Product Mockups, and Paid Ads Growth.",
         keywords: "Qarvion services, brand strategy, logo design services, Reels video editing, UI UX web design, 3D product mockups, paid social performance ads, packaging design",
-        canonical: "https://qarvion.com/#services"
+        canonical: "https://qarvionagency.vercel.app/#services"
       },
       works: {
         title: "Portfolio & Verified Case Studies | Motion, 3D & Brand Systems | Qarvion",
         desc: "Explore verified client case studies, live motion reels, 3D product renders, and measurable CAC reduction metrics achieved across 170+ completed projects.",
         keywords: "Qarvion portfolio, case studies, brand identity case study, 3D motion reel, UI UX design portfolio, e-commerce brand transformation",
-        canonical: "https://qarvion.com/#works"
+        canonical: "https://qarvionagency.vercel.app/#works"
       },
       contact: {
         title: "Start Your Project Brief | Direct Studio Inquiries | Qarvion",
         desc: "Get in touch directly with founder Murshiduzzaman and Qarvion's creative directors for custom proposals, milestone timelines, and 24-hour turnaround.",
         keywords: "hire Qarvion, contact Murshiduzzaman, branding inquiry, web design agency quote, video editing retainer, book creative consultation",
-        canonical: "https://qarvion.com/#contact"
+        canonical: "https://qarvionagency.vercel.app/#contact"
       },
       'free-tools': {
         title: "Free After Effects Plugins & Motion Presets | Qarvion Creative Vault",
         desc: "Download free production-grade After Effects plugins, kinetic typography scripts, and transition presets curated by Qarvion motion studio.",
         keywords: "free After Effects plugins, AE scripts, motion graphics presets, kinetic text animator, smooth easing preset, glitch FX script",
-        canonical: "https://qarvion.com/#free-tools"
+        canonical: "https://qarvionagency.vercel.app/#free-tools"
       }
     };
 
@@ -181,37 +181,37 @@ const App: React.FC = () => {
         title: "Brand Identity Design & Strategy Services ($149) | Qarvion Creative Agency",
         desc: "Transform your company with iconic vector logomarks, typography tokens, complete visual systems, and comprehensive 30+ page brand guideline books.",
         keywords: "brand identity design, corporate identity system, vector logo mark, visual brand guidelines, WCAG color system, brand strategy agency",
-        canonical: "https://qarvion.com/#services#brand-identity"
+        canonical: "https://qarvionagency.vercel.app/#services#brand-identity"
       },
       'web-uiux': {
         title: "Web & UI/UX Product Design & Development ($249) | Qarvion Digital Studio",
         desc: "Bespoke high-converting website design, responsive Figma prototypes, atomic design systems, and modern frontend web applications with fast loading.",
         keywords: "UI UX web design, Figma design system, SaaS web application, responsive website development, conversion rate optimization",
-        canonical: "https://qarvion.com/#services#web-uiux"
+        canonical: "https://qarvionagency.vercel.app/#services#web-uiux"
       },
       'social-marketing': {
         title: "Social Media Growth & Marketing Strategy ($89) | Qarvion Agency",
         desc: "Drive organic reach and conversions with branded content calendars, viral carousel decks, community engagement, and growth strategies.",
         keywords: "social media growth, carousel design, Instagram content strategy, LinkedIn company branding, organic engagement growth",
-        canonical: "https://qarvion.com/#services#social-marketing"
+        canonical: "https://qarvionagency.vercel.app/#services#social-marketing"
       },
       'performance-ads': {
         title: "Paid Performance Ads & Direct-Response Creatives ($279) | Qarvion",
         desc: "Scale acquisition with high-converting Meta, Google, and TikTok ad creatives, split-tested hooks, and data-backed funnel optimization.",
         keywords: "paid social ads, Meta performance ads, TikTok ad creatives, direct response video ads, ROAS optimization, acquisition marketing",
-        canonical: "https://qarvion.com/#services#performance-ads"
+        canonical: "https://qarvionagency.vercel.app/#services#performance-ads"
       },
       'motion-3d': {
         title: "Social Media Reels Editing ($119) & 3D Motion Graphics | Qarvion Studio",
         desc: "Viral Hormozi-style short-form video editing, kinetic typography, retention sound design, and 3D product animation for TikTok, IG Reels, and YouTube Shorts.",
         keywords: "Reels video editing, TikTok video editor, short form video editing, Hormozi style captions, 3D product animation, motion graphics studio",
-        canonical: "https://qarvion.com/#services#motion-3d"
+        canonical: "https://qarvionagency.vercel.app/#services#motion-3d"
       },
       'print-packaging': {
         title: "Packaging Design & Corporate Print Collateral ($179) | Qarvion Agency",
         desc: "Tactile retail packaging dielines, 3D product renders, luxury unboxing experiences, corporate stationery, and print collateral.",
         keywords: "packaging design, retail box dieline, label design, luxury unboxing packaging, 3D product packaging mockup, print design agency",
-        canonical: "https://qarvion.com/#services#print-packaging"
+        canonical: "https://qarvionagency.vercel.app/#services#print-packaging"
       }
     };
 
