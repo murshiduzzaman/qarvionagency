@@ -626,7 +626,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate, activeServiceId
     setHighlightedCardId(serviceId);
 
     // Update URL hash for shareable deep-linking without layout shift
-    window.history.replaceState(null, '', `#services#${serviceId}`);
+    window.history.replaceState(null, '', `/services#${serviceId}`);
   };
 
   // Dynamic header offset calculator accounting for sticky header height + breathing room
@@ -659,7 +659,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate, activeServiceId
     const currentId = spotlightServiceId || selectedService;
     setSpotlightServiceId(null);
     document.body.style.overflow = '';
-    window.history.replaceState(null, '', '#services');
+    window.history.replaceState(null, '', '/services');
     if (onClearActiveService) {
       onClearActiveService();
     }
@@ -671,7 +671,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate, activeServiceId
   };
 
   const copyDeepLink = (serviceId: string) => {
-    const fullUrl = `${window.location.origin}${window.location.pathname}#services#${serviceId}`;
+    const fullUrl = `${window.location.origin}/services#${serviceId}`;
     navigator.clipboard.writeText(fullUrl).then(() => {
       setCopiedDeepLink(true);
       setTimeout(() => setCopiedDeepLink(false), 2500);
@@ -696,7 +696,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate, activeServiceId
     setActiveFaq(activeFaq === index ? null : index);
   };
 
-  // Resolve deep link from activeServiceId or window.location.hash
+  // Resolve deep link from activeServiceId or the URL hash (/services#motion-3d, legacy #services#motion-3d)
   useEffect(() => {
     const resolveTarget = () => {
       if (activeServiceId) return activeServiceId;
