@@ -46,7 +46,7 @@ Allow: /
 User-agent: Diffbot
 Allow: /
 
-Sitemap: https://qarvion.com/sitemap.xml
+Sitemap: https://qarvionagency.vercel.app/sitemap.xml
 # Machine-readable AI model overview & citation index
-# https://qarvion.com/llms.txt
+# https://qarvionagency.vercel.app/llms.txt
 
