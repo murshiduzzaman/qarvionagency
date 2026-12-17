@@ -226,7 +226,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, customVideoUrl, customPosterUrl
           {/* Mobile Actions */}
           <div className="sm:hidden flex flex-col w-full max-w-[215px] xs:max-w-[230px] mx-auto gap-1.5">
             <a 
-              href="#contact" 
+              href="/contact" 
               onClick={(e) => {
                 if (onNavigate) {
                   e.preventDefault();
@@ -244,7 +244,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, customVideoUrl, customPosterUrl
             </a>
 
             <a
-              href="#projects"
+              href="/works"
               onClick={(e) => {
                 if (onNavigate) {
                   e.preventDefault();
@@ -266,7 +266,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, customVideoUrl, customPosterUrl
           {/* Desktop CTA */}
           <div className="hidden sm:flex items-center justify-center gap-4">
             <a 
-              href="#contact" 
+              href="/contact" 
               onClick={(e) => {
                 if (onNavigate) {
                   e.preventDefault();
@@ -284,7 +284,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, customVideoUrl, customPosterUrl
             </a>
 
             <a
-              href="#projects"
+              href="/works"
               onClick={(e) => {
                 if (onNavigate) {
                   e.preventDefault();

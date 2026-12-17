@@ -292,7 +292,7 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                         if (onNavigate) {
                           onNavigate('contact', service.title);
                         } else {
-                          window.location.hash = '#contact';
+                          window.location.href = '/contact';
                         }
                       }}
                       className="px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-[#00D2FF] hover:bg-[#3A7BD5] text-[#0B132B] hover:text-white font-bold text-[11px] sm:text-sm transition-all flex items-center gap-1.5 shadow-[0_0_20px_rgba(0,210,255,0.3)] active:scale-95"
@@ -307,7 +307,7 @@ const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
                         if (onNavigate) {
                           onNavigate('works');
                         } else {
-                          window.location.hash = '#projects';
+                          window.location.href = '/works';
                         }
                       }}
                       className="px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/15 text-white/80 hover:text-white font-medium text-[11px] sm:text-sm border border-white/10 transition-all flex items-center gap-1.5 active:scale-95"

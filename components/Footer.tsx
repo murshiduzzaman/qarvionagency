@@ -245,7 +245,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {services.map((item) => (
                 <li key={item.name}>
                   <a 
-                    href={`#services#${item.id}`}
+                    href={`/services#${item.id}`}
                     onClick={(e) => handleServiceClick(e, item.id, item.name)} 
                     className="text-white/40 hover:text-[#00D2FF] transition-all text-sm font-['Inter'] relative group inline-block text-left cursor-pointer"
                   >

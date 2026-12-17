@@ -59,13 +59,13 @@ const Header: React.FC<HeaderProps> = ({ currentPage = 'home', onNavigate }) => 
   }, []);
 
   const navItems = [
-    { name: 'Home', id: 'home', href: '#home' },
-    { name: 'Services', id: 'services', href: '#services' },
-    { name: 'Work', id: 'works', href: '#works' },
-    { name: 'Free Tools', id: 'free-tools', href: '#free-tools' },
-    { name: 'Pricing', id: 'pricing', href: '#pricing' },
-    { name: 'About', id: 'about', href: '#about' },
-    { name: 'Contact', id: 'contact', href: '#contact' }
+    { name: 'Home', id: 'home', href: '/' },
+    { name: 'Services', id: 'services', href: '/services' },
+    { name: 'Work', id: 'works', href: '/works' },
+    { name: 'Free Tools', id: 'free-tools', href: '/free-tools' },
+    { name: 'Pricing', id: 'pricing', href: '/#pricing' },
+    { name: 'About', id: 'about', href: '/about' },
+    { name: 'Contact', id: 'contact', href: '/contact' }
   ];
 
   const handleNavClick = (e: React.MouseEvent, pageId: string) => {
@@ -79,9 +79,9 @@ const Header: React.FC<HeaderProps> = ({ currentPage = 'home', onNavigate }) => 
       }
     } else {
       if (pageId === 'pricing') {
-        window.location.hash = '#pricing';
+        window.location.href = '/#pricing';
       } else {
-        window.location.hash = `#${pageId}`;
+        window.location.href = pageId === 'home' ? '/' : `/${pageId}`;
       }
     }
   };
@@ -115,7 +115,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage = 'home', onNavigate }) => 
         }`}>
           {/* Logo with Brand Name */}
           <a 
-            href="#home" 
+            href="/" 
             onClick={(e) => handleNavClick(e, 'home')}
             className="flex items-center gap-2.5 -ml-1 p-1 rounded-xl transition-all duration-300 hover:scale-105 focus:outline-none cursor-pointer group"
             aria-label="Qarvion Home"
@@ -213,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage = 'home', onNavigate }) => 
             {/* Top Bar inside Overlay */}
             <div className="flex items-center justify-between pb-3 sm:pb-5 border-b border-white/10 shrink-0">
               <a 
-                href="#home" 
+                href="/" 
                 onClick={(e) => handleNavClick(e, 'home')}
                 className="flex items-center gap-2.5 active:scale-95 transition-transform"
               >

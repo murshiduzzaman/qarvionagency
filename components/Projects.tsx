@@ -61,7 +61,7 @@ const ProjectCard: React.FC<{
     } else if (onNavigate) {
       onNavigate('works');
     } else {
-      window.location.hash = '#works';
+      window.location.href = '/works';
     }
   };
 
@@ -290,7 +290,7 @@ const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
         {/* View Full Portfolio CTA */}
         <div className="mt-5 sm:mt-20 text-center scroll-reveal flex flex-col items-center gap-2 sm:gap-3">
           <button 
-            onClick={() => onNavigate ? onNavigate('works') : (window.location.hash = '#works')}
+            onClick={() => onNavigate ? onNavigate('works') : (window.location.href = '/works')}
             className="group relative px-5 sm:px-10 py-3 sm:py-5 rounded-full overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(163,255,18,0.3)] flex items-center gap-2 sm:gap-3 cursor-pointer"
           >
             <span className="relative z-10 font-bold text-black font-['Montserrat'] text-[11px] sm:text-base">
