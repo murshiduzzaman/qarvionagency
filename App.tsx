@@ -15,20 +15,21 @@ import FreeToolsPage from './pages/FreeToolsPage';
 const validPages = ['home', 'about', 'services', 'works', 'contact', 'free-tools'];
 const knownServiceIds = ['brand-identity', 'web-uiux', 'social-marketing', 'performance-ads', 'motion-3d', 'print-packaging'];
 
-const parseUrlHash = () => {
-  const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
-  if (!rawHash) return { page: 'home', sectionId: null, serviceId: null };
+const normalizeServiceId = (serviceId: string | null): string | null => {
+  if (serviceId === 'motion' || serviceId === '3d') return 'motion-3d';
+  if (serviceId === 'branding' || serviceId === 'identity') return 'brand-identity';
+  if (serviceId === 'web' || serviceId === 'uiux' || serviceId === 'ux') return 'web-uiux';
+  if (serviceId === 'social') return 'social-marketing';
+  if (serviceId === 'ads' || serviceId === 'paid-ads') return 'performance-ads';
+  if (serviceId === 'packaging' || serviceId === 'print') return 'print-packaging';
+  return serviceId;
+};
 
-  let page = rawHash.split('#')[0].split('?')[0];
-  let sectionId = rawHash.includes('#') ? rawHash.split('#')[1] : null;
-  let serviceId: string | null = null;
+// Resolve a page name (from pathname or legacy hash) applying all aliases.
+const resolvePage = (rawPage: string, sectionId: string | null, serviceId: string | null) => {
+  let page = rawPage;
 
-  if (rawHash.includes('service=')) {
-    const match = rawHash.match(/service=([^&]+)/);
-    if (match) serviceId = match[1];
-  }
-
-  // Direct service id in hash (e.g., #motion-3d)
+  // Direct service id (e.g. /motion-3d or legacy #motion-3d)
   if (knownServiceIds.includes(page)) {
     serviceId = page;
     sectionId = page;
@@ -37,13 +38,7 @@ const parseUrlHash = () => {
     serviceId = sectionId;
   }
 
-  // Aliases support
-  if (serviceId === 'motion' || serviceId === '3d') serviceId = 'motion-3d';
-  if (serviceId === 'branding' || serviceId === 'identity') serviceId = 'brand-identity';
-  if (serviceId === 'web' || serviceId === 'uiux' || serviceId === 'ux') serviceId = 'web-uiux';
-  if (serviceId === 'social') serviceId = 'social-marketing';
-  if (serviceId === 'ads' || serviceId === 'paid-ads') serviceId = 'performance-ads';
-  if (serviceId === 'packaging' || serviceId === 'print') serviceId = 'print-packaging';
+  serviceId = normalizeServiceId(serviceId);
 
   // Common routing aliases
   if (page === 'free-tools' || page === 'plugins' || page === 'ae-plugins' || page === 'tools' || page === 'freetools') {
@@ -66,13 +61,55 @@ const parseUrlHash = () => {
   return { page, sectionId, serviceId };
 };
 
+// Clean URL for a resolved route (used for legacy-hash redirects).
+const cleanUrlFor = (page: string, sectionId: string | null, serviceId: string | null): string => {
+  if (page === 'home') return sectionId ? `/#${sectionId}` : '/';
+  if (page === 'services') return serviceId ? `/services#${serviceId}` : '/services';
+  return sectionId ? `/${page}#${sectionId}` : `/${page}`;
+};
+
+// Parse the current URL: clean pathname routing, with legacy hash URLs
+// (/#services, /#services#motion-3d, /#pricing) still supported.
+const parseUrl = () => {
+  const pathPage = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+  const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
+  const searchService = new URLSearchParams(window.location.search).get('service');
+
+  if (pathPage) {
+    // Clean URL: /services, /about, /motion-3d, /pricing, ...
+    // Hash (if any) is an in-page section / service id, e.g. /services#motion-3d
+    let sectionId = rawHash ? rawHash.split('#').pop()! : null;
+    let serviceId: string | null = searchService ? searchService.toLowerCase() : null;
+    if (rawHash.includes('service=')) {
+      const match = rawHash.match(/service=([^&]+)/);
+      if (match) serviceId = match[1];
+      sectionId = null;
+    }
+    return resolvePage(pathPage, sectionId, serviceId);
+  }
+
+  if (!rawHash) return { page: 'home', sectionId: null, serviceId: null };
+
+  // Legacy hash URL on the homepage path: /#services, /#services#motion-3d
+  let page = rawHash.split('#')[0].split('?')[0];
+  let sectionId = rawHash.includes('#') ? rawHash.split('#')[1] : null;
+  let serviceId: string | null = searchService ? searchService.toLowerCase() : null;
+
+  if (rawHash.includes('service=')) {
+    const match = rawHash.match(/service=([^&]+)/);
+    if (match) serviceId = match[1];
+  }
+
+  return resolvePage(page, sectionId, serviceId);
+};
+
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>(() => {
-    return parseUrlHash().page;
+    return parseUrl().page;
   });
 
   const [activeServiceId, setActiveServiceId] = useState<string | null>(() => {
-    return parseUrlHash().serviceId;
+    return parseUrl().serviceId;
   });
 
   const [contactPrefill, setContactPrefill] = useState<string | undefined>(undefined);
@@ -83,7 +120,12 @@ const App: React.FC = () => {
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual';
       }
-      const parsed = parseUrlHash();
+      const parsed = parseUrl();
+      // Redirect legacy hash URLs (/#services) and alias paths to clean URLs
+      const cleanUrl = cleanUrlFor(parsed.page, parsed.sectionId, parsed.serviceId);
+      if (window.location.pathname + window.location.hash !== cleanUrl) {
+        window.history.replaceState(null, '', cleanUrl);
+      }
       // If landing on home or without an explicit section anchor, ensure top scroll position
       if (parsed.page === 'home' && !parsed.sectionId) {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
@@ -96,10 +138,10 @@ const App: React.FC = () => {
     }
   }, []);
 
-  // Synchronize with browser hash changes for back/forward navigation
+  // Synchronize with browser navigation (back/forward) and in-page anchors
   useEffect(() => {
-    const handleHashChange = () => {
-      const parsed = parseUrlHash();
+    const handleUrlChange = () => {
+      const parsed = parseUrl();
 
       if (parsed.page === 'pricing' || (parsed.page === 'home' && parsed.sectionId === 'pricing')) {
         setCurrentPage('home');
@@ -131,8 +173,12 @@ const App: React.FC = () => {
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleUrlChange);
+    window.addEventListener('hashchange', handleUrlChange);
+    return () => {
+      window.removeEventListener('popstate', handleUrlChange);
+      window.removeEventListener('hashchange', handleUrlChange);
+    };
   }, []);
 
   // Update dynamic page title, meta description, keywords, canonical, and OpenGraph social cards for modern SEO
@@ -148,31 +194,31 @@ const App: React.FC = () => {
         title: "About Qarvion & Founder Murshiduzzaman | Creative Leadership & Agency Story",
         desc: "Meet founder Murshiduzzaman and the creative directors behind Qarvion. 8+ years leading iconic brand identity, 3D motion graphics, and UI/UX engineering with 170+ global projects.",
         keywords: "Murshiduzzaman, Murshiduzzaman Sheikh, Murshiduzzaman founder, Murshiduzzaman creative director, Qarvion founder, brand strategist, creative agency leadership",
-        canonical: "https://qarvionagency.vercel.app/#about"
+        canonical: "https://qarvionagency.vercel.app/about"
       },
       services: {
         title: "Services & Deliverables | Brand Identity, Web, Reels, Packaging & 3D | Qarvion",
         desc: "Explore Qarvion's full scope of capabilities: Brand Identity & Strategy ($149), Web & UI/UX ($249), Reels & Video Editing ($119), 3D Product Mockups, and Paid Ads Growth.",
         keywords: "Qarvion services, brand strategy, logo design services, Reels video editing, UI UX web design, 3D product mockups, paid social performance ads, packaging design",
-        canonical: "https://qarvionagency.vercel.app/#services"
+        canonical: "https://qarvionagency.vercel.app/services"
       },
       works: {
         title: "Portfolio & Verified Case Studies | Motion, 3D & Brand Systems | Qarvion",
         desc: "Explore verified client case studies, live motion reels, 3D product renders, and measurable CAC reduction metrics achieved across 170+ completed projects.",
         keywords: "Qarvion portfolio, case studies, brand identity case study, 3D motion reel, UI UX design portfolio, e-commerce brand transformation",
-        canonical: "https://qarvionagency.vercel.app/#works"
+        canonical: "https://qarvionagency.vercel.app/works"
       },
       contact: {
         title: "Start Your Project Brief | Direct Studio Inquiries | Qarvion",
         desc: "Get in touch directly with founder Murshiduzzaman and Qarvion's creative directors for custom proposals, milestone timelines, and 24-hour turnaround.",
         keywords: "hire Qarvion, contact Murshiduzzaman, branding inquiry, web design agency quote, video editing retainer, book creative consultation",
-        canonical: "https://qarvionagency.vercel.app/#contact"
+        canonical: "https://qarvionagency.vercel.app/contact"
       },
       'free-tools': {
         title: "Free After Effects Plugins & Motion Presets | Qarvion Creative Vault",
         desc: "Download free production-grade After Effects plugins, kinetic typography scripts, and transition presets curated by Qarvion motion studio.",
         keywords: "free After Effects plugins, AE scripts, motion graphics presets, kinetic text animator, smooth easing preset, glitch FX script",
-        canonical: "https://qarvionagency.vercel.app/#free-tools"
+        canonical: "https://qarvionagency.vercel.app/free-tools"
       }
     };
 
@@ -181,37 +227,37 @@ const App: React.FC = () => {
         title: "Brand Identity Design & Strategy Services ($149) | Qarvion Creative Agency",
         desc: "Transform your company with iconic vector logomarks, typography tokens, complete visual systems, and comprehensive 30+ page brand guideline books.",
         keywords: "brand identity design, corporate identity system, vector logo mark, visual brand guidelines, WCAG color system, brand strategy agency",
-        canonical: "https://qarvionagency.vercel.app/#services#brand-identity"
+        canonical: "https://qarvionagency.vercel.app/services#brand-identity"
       },
       'web-uiux': {
         title: "Web & UI/UX Product Design & Development ($249) | Qarvion Digital Studio",
         desc: "Bespoke high-converting website design, responsive Figma prototypes, atomic design systems, and modern frontend web applications with fast loading.",
         keywords: "UI UX web design, Figma design system, SaaS web application, responsive website development, conversion rate optimization",
-        canonical: "https://qarvionagency.vercel.app/#services#web-uiux"
+        canonical: "https://qarvionagency.vercel.app/services#web-uiux"
       },
       'social-marketing': {
         title: "Social Media Growth & Marketing Strategy ($89) | Qarvion Agency",
         desc: "Drive organic reach and conversions with branded content calendars, viral carousel decks, community engagement, and growth strategies.",
         keywords: "social media growth, carousel design, Instagram content strategy, LinkedIn company branding, organic engagement growth",
-        canonical: "https://qarvionagency.vercel.app/#services#social-marketing"
+        canonical: "https://qarvionagency.vercel.app/services#social-marketing"
       },
       'performance-ads': {
         title: "Paid Performance Ads & Direct-Response Creatives ($279) | Qarvion",
         desc: "Scale acquisition with high-converting Meta, Google, and TikTok ad creatives, split-tested hooks, and data-backed funnel optimization.",
         keywords: "paid social ads, Meta performance ads, TikTok ad creatives, direct response video ads, ROAS optimization, acquisition marketing",
-        canonical: "https://qarvionagency.vercel.app/#services#performance-ads"
+        canonical: "https://qarvionagency.vercel.app/services#performance-ads"
       },
       'motion-3d': {
         title: "Social Media Reels Editing ($119) & 3D Motion Graphics | Qarvion Studio",
         desc: "Viral Hormozi-style short-form video editing, kinetic typography, retention sound design, and 3D product animation for TikTok, IG Reels, and YouTube Shorts.",
         keywords: "Reels video editing, TikTok video editor, short form video editing, Hormozi style captions, 3D product animation, motion graphics studio",
-        canonical: "https://qarvionagency.vercel.app/#services#motion-3d"
+        canonical: "https://qarvionagency.vercel.app/services#motion-3d"
       },
       'print-packaging': {
         title: "Packaging Design & Corporate Print Collateral ($179) | Qarvion Agency",
         desc: "Tactile retail packaging dielines, 3D product renders, luxury unboxing experiences, corporate stationery, and print collateral.",
         keywords: "packaging design, retail box dieline, label design, luxury unboxing packaging, 3D product packaging mockup, print design agency",
-        canonical: "https://qarvionagency.vercel.app/#services#print-packaging"
+        canonical: "https://qarvionagency.vercel.app/services#print-packaging"
       }
     };
 
@@ -267,7 +313,7 @@ const App: React.FC = () => {
     if (page === 'pricing') {
       setCurrentPage('home');
       setActiveServiceId(null);
-      window.location.hash = 'pricing';
+      window.history.pushState(null, '', '/#pricing');
       setTimeout(() => {
         const el = document.getElementById('pricing');
         if (el) {
@@ -286,13 +332,13 @@ const App: React.FC = () => {
     if (targetPage === 'services') {
       const svcId = sectionId || (prefillService && knownServiceIds.includes(prefillService.toLowerCase()) ? prefillService.toLowerCase() : null);
       setActiveServiceId(svcId);
-      window.location.hash = svcId ? `services#${svcId}` : 'services';
+      window.history.pushState(null, '', svcId ? `/services#${svcId}` : '/services');
       if (!svcId) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (sectionId) {
       setActiveServiceId(null);
-      window.location.hash = `${targetPage}#${sectionId}`;
+      window.history.pushState(null, '', targetPage === 'home' ? `/#${sectionId}` : `/${targetPage}#${sectionId}`);
       setTimeout(() => {
         const el = document.getElementById(sectionId);
         if (el) {
@@ -303,10 +349,31 @@ const App: React.FC = () => {
       }, 100);
     } else {
       setActiveServiceId(null);
-      window.location.hash = targetPage === 'home' ? '' : targetPage;
+      window.history.pushState(null, '', targetPage === 'home' ? '/' : `/${targetPage}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  // Intercept plain internal links (<a href="/services">) for SPA navigation
+  // without a full page reload. Modified clicks and external links are untouched.
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as HTMLElement).closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || !href.startsWith('/') || anchor.target === '_blank') return;
+      const url = new URL(href, window.location.origin);
+      if (url.origin !== window.location.origin) return;
+      // Let real files (privacy policy, sitemap, images) load normally
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) return;
+      e.preventDefault();
+      window.history.pushState(null, '', url.pathname + url.search + url.hash);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    };
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
 
   return (
     <div className="min-h-screen font-['Inter'] relative text-white selection:bg-[#00D2FF] selection:text-[#0B132B]">
